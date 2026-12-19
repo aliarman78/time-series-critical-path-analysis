@@ -1,29 +1,60 @@
-# Ali Arman Thesis Time Series Data in Critical path analysis for project management
- 
-Introduction: Project management is a complex task that demands precision and adaptability. Critical Path Analysis (CPA) is a fundamental tool used to identify the most time-sensitive activities in a project, providing a roadmap for efficient scheduling. In this project, we aim to enhance traditional CPA by integrating time-series data, introducing a dynamic element to project scheduling. The provided Python script showcases the implementation of this concept.
+# Critical Path Analysis with Time-Series Data
 
-Methodology: The script utilizes the NetworkX library to model project tasks as a directed graph, with nodes representing tasks and edges representing dependencies. Users input task names, durations, and dependencies, creating a comprehensive project structure. The script then calculates Early Start (ES), Early Finish (EF), Late Start (LS), and Late Finish (LF) times for each task, incorporating historical and real-time data.
+**Ali Arman** · Undergraduate thesis · Computer Science and Technology · Weifang University of Science and Technology
 
-Key Components :
+[Thesis (Word)](./Thesis_Fianl_V3.0.docx) · [Presentation (PowerPoint)](./Final%20Presentation%20slides.pptx) · [Python source](./code/)
 
-Early and Late Times Calculation : The script employs a topological sorting algorithm to traverse the project graph and calculates early and late times for each task. Early times (ES and EF) represent the earliest a task can start and finish, while late times (LS and LF) denote the latest a task can start and finish without delaying the project.
+Which tasks can slip without delaying a project? This Python project models dependencies between tasks, calculates scheduling flexibility, and highlights critical tasks in red.
 
-Critical Path Identification : By calculating the delta (difference between LF and EF) for each task, the script identifies the critical path—the sequence of tasks that, if delayed, would directly impact the project's duration. Tasks with a delta of zero are part of the critical path.
+The thesis explores how changes in task durations over time affect a project schedule. The example below uses two sets of duration estimates to illustrate how the critical path can shift.
 
-Visualization : The project graph, along with task details and calculated times, is visualized using the NetworkX and Matplotlib libraries. Nodes on the critical path are highlighted in red, providing a clear visual representation of the project's critical elements.
+## Worked example
 
-User Interaction : The script incorporates user-friendly input, allowing users to define tasks, durations, and dependencies. This interactive approach enhances the script's versatility, enabling it to adapt to various project structures and complexities.
+Suppose a team has to prepare a data collection plan, collect observations, write analysis code, and then analyze the results. Collection and coding can run in parallel.
 
-Future Enhancements : To further improve this project, several considerations can be taken into account:
+```mermaid
+flowchart LR
+    A["A · Plan (2 days)"] --> B["B · Collect data (5 days)"]
+    A --> C["C · Write code (3 days)"]
+    B --> D["D · Analyze (1 day)"]
+    C --> D
+    classDef critical fill:#ffebeb,stroke:#c83838,color:#701818,stroke-width:2px
+    class A,B,D critical
+```
 
-Documentation: Adding comments or docstrings to explain functions and code sections will improve readability and facilitate collaboration.
+| Task | Depends on | Duration | Early start | Early finish | Late start | Late finish | Float |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| A · Plan | — | 2 | 0 | 2 | 0 | 2 | 0 |
+| B · Collect data | A | 5 | 2 | 7 | 2 | 7 | 0 |
+| C · Write code | A | 3 | 2 | 5 | 4 | 7 | 2 |
+| D · Analyze | B, C | 1 | 7 | 8 | 7 | 8 | 0 |
 
-Error Handling: Implementing robust error handling for user inputs will enhance the script's reliability and user experience.
+All times are in days, starting at day 0. The critical path is **A → B → D**. The project takes **8 days**, and coding can start up to 2 days later without delaying analysis.
 
-Modularization: Breaking down the code into smaller, focused functions will improve maintainability and allow for easier expansion in the future.
+If the coding estimate increases from 3 to 6 days, the critical path switches to **A → C → D**. The project now takes **9 days**. The first two extra days use the available float, and the third extends the schedule.
 
-Input Validation: Validating user inputs, such as checking if task dependencies exist, will prevent potential issues and improve the accuracy of the analysis.
+These are illustrative calculations using sample tasks.
 
-Visualization Improvements: Depending on project complexity, exploring more advanced visualization techniques could provide a more insightful representation of the critical path and task relationships.
+## How the calculation works
 
-Conclusion : This Python script serves as a foundation for integrating time-series data into Critical Path Analysis, elevating traditional project management approaches. By combining historical and real-time information, project managers can make more informed decisions, adapt to changing circumstances, and ultimately enhance the success of their projects. The script's interactivity and visualization features make it a valuable tool for project managers seeking a dynamic and comprehensive approach to project scheduling.
+1. Represent tasks as nodes and dependencies as directed edges in a NetworkX graph. The dependencies must be acyclic.
+2. Visit tasks in topological order. Each task starts as soon as all its predecessors have finished.
+3. Work backward from the project finish to find the latest time each task can finish without delaying the project.
+4. Compute total float as **late finish − early finish**. Tasks with zero float are critical.
+5. Visualize the schedule with NetworkX and Matplotlib, highlighting critical tasks in red.
+
+## Try it locally
+
+Clone the repository and install the libraries used for graph analysis and visualization with Python 3.
+
+```bash
+git clone https://github.com/aliarman78/time-series-critical-path-analysis.git
+cd time-series-critical-path-analysis
+python -m pip install networkx matplotlib
+```
+
+Open the [code folder](./code/) and run the interactive Python script from a terminal. Enter each task's name, duration, and predecessors when prompted. Use the same time unit for every task. To explore the example above, run it twice and change only the duration of task C.
+
+## Scope
+
+The calculation assumes that each task can start once its predecessors finish and that parallel tasks have the resources they need. If two tasks require the same person or equipment, the actual project can take longer.
